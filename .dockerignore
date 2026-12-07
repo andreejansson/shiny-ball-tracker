@@ -1,0 +1,9 @@
+data/
+static/sprites/pokemon/
+static/sprites/cries/
+static/sprites/items/
+static/thumbs/
+static/anim/
+.venv/
+__pycache__/
+*:Zone.Identifier

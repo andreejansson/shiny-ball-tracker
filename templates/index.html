@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shiny Ball Tracker</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  <header>
+    <div class="top">
+      <div class="brand">
+        <h1><a id="home-link" class="home-link" href="#collection" title="Go to the collection">✨ Shiny Ball Tracker</a></h1>
+        <label class="switch"><input id="animate" type="checkbox" role="switch"> Animated sprites</label>
+      </div>
+      <nav>
+        <a href="#collection" data-view="collection">Collection</a>
+        <a href="#home" data-view="home">HOME order</a>
+        <a href="#balls" data-view="balls">Balls</a>
+        <a href="#settings" data-view="settings">Settings</a>
+      </nav>
+    </div>
+    <div class="progress"><div id="progress-fill"></div><div id="progress-started"></div></div>
+    <p id="progress-text"></p>
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search name or dex number…" aria-label="Search">
+      <select id="status" aria-label="Status">
+        <option value="all">All</option>
+        <option value="missing">Missing</option>
+        <option value="started">In progress</option>
+        <option value="complete">Complete</option>
+      </select>
+      <select id="ball" aria-label="Matching ball"><option value="">Any ball</option></select>
+      <label><input id="hide-locked" type="checkbox"> Hide shiny-locked</label>
+    </div>
+    <div id="sections" class="chips"></div>
+  </header>
+
+  <section id="settings" class="settings" hidden>
+    <div class="panel">
+      <h2>PokeAPI data</h2>
+      <p class="muted">Downloads sprites, animations, types, evolutions and Pokédex numbers for a range of National Dex numbers. Your progress and ball choices are kept.</p>
+      <form id="fetch-form">
+        <input id="fetch-range" placeholder="e.g. 1-151" aria-label="Dex range" required>
+        <button class="primary">Fetch</button>
+        <button id="check" class="button">Check for updates</button>
+      </form>
+      <div id="presets" class="chips"></div>
+      <label><input id="fetch-refresh" type="checkbox"> Download again, even if already saved</label>
+      <div class="progress"><div id="fetch-fill"></div></div>
+      <p id="fetch-status" class="muted"></p>
+      <div id="changes" hidden>
+        <button id="apply-changes" class="button"></button>
+        <ul id="changes-list"></ul>
+      </div>
+      <details id="fetch-errors" hidden><summary class="button"></summary><ul></ul></details>
+    </div>
+    <div class="panel">
+      <h2>Backup</h2>
+      <p class="muted">Your completed and in-progress marks, balls used and edited suggestions.</p>
+      <div class="row">
+        <a class="button" href="/api/export" download>Export backup</a>
+        <label class="button">Restore from file<input id="import-file" type="file" accept=".json" hidden></label>
+      </div>
+      <p id="import-status" class="muted"></p>
+    </div>
+    <div class="panel">
+      <h2>What to show</h2>
+      <label><input id="show-female" type="checkbox" checked> Female variants of gender differences</label>
+      <label><input id="show-regional" type="checkbox" checked> Regional forms (Alola, Galar, Hisui, Paldea)</label>
+    </div>
+  </section>
+
+  <main id="content"><p class="message">Loading…</p></main>
+
+  <dialog id="details">
+    <button class="close" aria-label="Close">×</button>
+    <button id="back" class="button">← Back</button>
+    <h2 id="details-title"></h2>
+    <div class="row nav-row">
+      <button id="previous" class="button">‹ Previous</button>
+      <span id="box-slot" class="muted"></span>
+      <button id="next" class="button">Next ›</button>
+    </div>
+    <div id="details-types" class="types"></div>
+    <p id="details-note"></p>
+    <div class="variant">
+      <button data-tab="overview">Overview</button>
+      <button data-tab="details">Details</button>
+      <button data-tab="moves">Moves</button>
+    </div>
+    <div class="row">
+      <button id="check-one" class="button">Check for updates</button>
+      <button id="update-one" class="button" hidden>Download updates</button>
+    </div>
+    <ul id="check-result" class="muted"></ul>
+    <div id="tab-overview">
+    <div class="row"><button id="view-tab" class="button" hidden></button></div>
+    <div class="variant" role="group" aria-label="Sprite variant">
+      <button data-variant="shiny">Shiny ✨</button>
+      <button data-variant="normal">Normal</button>
+    </div>
+    <button id="enlarge" class="enlarge" title="Click to enlarge"><img id="details-sprite" class="sprite" alt=""></button>
+    <p id="suggested-label" class="hint"></p>
+    <div id="suggested" class="suggested"></div>
+    <div class="picker-head">
+      <h3 id="picker-title">Ball I used</h3>
+      <button id="edit-balls" class="link"></button>
+      <button id="reset-balls" class="link">Reset to defaults</button>
+    </div>
+    <div id="picker" class="picker"></div>
+    <p id="picker-hint" class="hint"></p>
+    <div class="actions">
+      <button id="toggle-started" class="primary"></button>
+      <button id="toggle-complete" class="primary"></button>
+    </div>
+    <div id="evolution-block"><h3>Evolution</h3><div id="evolution" class="evolution"></div></div>
+    <details id="dex-block"><summary class="button">Regional Pokédexes</summary><ul id="dexes"></ul></details>
+    </div>
+    <div id="tab-details" hidden></div>
+    <div id="tab-moves" hidden></div>
+  </dialog>
+
+  <dialog id="zoom">
+    <button class="close" aria-label="Close">×</button>
+    <h2 id="zoom-title"></h2>
+    <div class="variant">
+      <button data-zoom="shiny">Shiny ✨</button>
+      <button data-zoom="normal">Normal</button>
+    </div>
+    <button id="compare" class="button"></button>
+    <div id="zoom-pictures" class="zoom-pictures"></div>
+  </dialog>
+
+  <div id="toast" role="alert" hidden></div>
+  <script type="module" src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

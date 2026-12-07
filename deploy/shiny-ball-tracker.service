@@ -1,0 +1,37 @@
+# systemd service for Linux (and WSL with systemd enabled).
+# Assumes the project is in /opt/shiny-ball-tracker, owned by a user "tracker",
+# with a virtual environment in .venv. See README.md, "Linux server with systemd".
+#
+#   sudo cp deploy/shiny-ball-tracker.service /etc/systemd/system/
+#   sudo systemctl daemon-reload
+#   sudo systemctl enable --now shiny-ball-tracker
+#   journalctl -u shiny-ball-tracker -f        # logs
+
+[Unit]
+Description=Shiny Ball Tracker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tracker
+Group=tracker
+WorkingDirectory=/opt/shiny-ball-tracker
+# Using apt packages instead? ExecStart=/usr/bin/python3 app.py
+ExecStart=/opt/shiny-ball-tracker/.venv/bin/python app.py
+# Only reachable from this machine; the reverse proxy (nginx/HAProxy/Caddy) faces the network.
+Environment=TRACKER_HOST=127.0.0.1
+Environment=TRACKER_PORT=5000
+Environment=PYTHONUNBUFFERED=1
+Restart=on-failure
+RestartSec=5
+
+# Hardening: the app only needs to write to data/ and static/.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/shiny-ball-tracker/data /opt/shiny-ball-tracker/static
+
+[Install]
+WantedBy=multi-user.target

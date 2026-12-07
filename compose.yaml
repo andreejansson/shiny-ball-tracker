@@ -1,0 +1,14 @@
+# docker compose up -d     then open http://localhost:5000
+services:
+  tracker:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5000:5000"   # drop "127.0.0.1:" to reach it from other devices
+    volumes:
+      - ./data:/app/data
+      - ./static/sprites/pokemon:/app/static/sprites/pokemon
+      - ./static/sprites/cries:/app/static/sprites/cries
+      - ./static/sprites/items:/app/static/sprites/items
+      - ./static/thumbs:/app/static/thumbs
+      - ./static/anim:/app/static/anim

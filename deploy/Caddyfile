@@ -1,0 +1,10 @@
+# Caddy: the shortest way to get HTTPS (it fetches certificates by itself).
+#   sudo cp deploy/Caddyfile /etc/caddy/Caddyfile && sudo systemctl reload caddy
+# Password hash: caddy hash-password
+
+tracker.example.com {
+    basic_auth {
+        yourname $2a$14$replace-with-your-hash
+    }
+    reverse_proxy 127.0.0.1:5000
+}

@@ -1,0 +1,18 @@
+# Your own progress, caches and backups
+data/
+
+# Downloaded pictures (fetched again from Settings). Ball pictures are kept.
+static/sprites/*
+!static/sprites/balls/
+static/thumbs/
+static/anim/
+static/_smoke.html
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Windows
+*:Zone.Identifier
+desktop.ini

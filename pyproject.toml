@@ -1,0 +1,14 @@
+[project]
+name = "shiny-ball-tracker"
+version = "1.0.0"
+description = "Self-hosted tracker for shiny Pokémon caught in a matching Poké Ball"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "flask>=2.3",
+    "pillow>=9",
+    "waitress>=2.1",
+]
+
+[tool.uv]
+package = false
