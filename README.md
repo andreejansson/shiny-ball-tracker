@@ -22,7 +22,8 @@ curl -LsSf https://astral.sh/uv/install.sh | sh
 uv run app.py
 ```
 
-**With a plain virtual environment:**
+**With a plain virtual environment** (on Debian/Ubuntu, first
+`sudo apt install python3-venv`):
 
 ```bash
 python3 -m venv .venv
@@ -78,7 +79,9 @@ backups run inside that process.
 
 ### Windows with WSL
 Follow the quick start inside your WSL distribution, then open <http://localhost:5000>
-in your Windows browser (WSL forwards localhost). To start the tracker in the background
+in your Windows browser (WSL forwards localhost). Clone into your Linux home folder
+(for example `~/shiny-ball-tracker`), not under `/mnt/c`: the downloaded pictures are
+tens of thousands of files, and Windows drives are much slower from WSL. To start the tracker in the background
 whenever you log in to Windows:
 
 ```bash
