@@ -44,7 +44,8 @@ def progress(key):
         return jsonify(error="expected a JSON object"), 400
     try:
         db.save_progress(key, body.get("complete"), body.get("ball_id"),
-                         in_progress=body.get("in_progress", False))
+                         in_progress=body.get("in_progress", False),
+                         placeholder=body.get("placeholder", False))
     except KeyError:
         return jsonify(error="unknown Pokémon"), 404
     except ValueError as error:

@@ -174,13 +174,18 @@ put a password in front of it first.
 - Pick a tab: All, a generation, Unown, Vivillon or Alcremie.
 - Search by name, dex number or type, filter by status or matching ball.
 - On a card, **✓** marks the shiny complete and **⏳** marks it in progress.
+- A gold card is complete but not in a matching ball (see the popup below). The status
+  menu's **Not in a matching ball** lists them.
 - A finished tab turns green, with confetti when you complete it.
 - Unown, Vivillon and Alcremie can only be completed once every form in their tab is.
 
 ### A Pokémon's popup
 Click a card.
 - **Overview:** choose the ball you used, see matching balls (and edit those
-  suggestions), mark it, and see how it evolves, including regional forms.
+  suggestions), mark it, and see how it evolves, including regional forms. Once it is
+  complete, tick **Not in a matching ball** if you settled for another ball for now (for
+  example when the matching one was only in an event you missed). It still counts as
+  complete.
 - **Details:** stats, abilities, cry, games, locations, Pokédex entries and all sprites.
 - **Moves:** what it learns in each game.
 - Switch shiny/normal, click the picture to enlarge it or compare ♂/♀, and use the arrows

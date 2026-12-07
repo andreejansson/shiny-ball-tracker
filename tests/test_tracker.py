@@ -57,14 +57,27 @@ class Tracker(unittest.TestCase):
         self.mark("0001|Bulbasaur", started=True)
         self.assertFalse(self.progress("0001|Bulbasaur")["in_progress"])
 
+    def test_placeholder_only_while_complete(self):
+        db.save_progress("0001|Bulbasaur", True, "love", self.path, placeholder=True)
+        self.assertTrue(self.progress("0001|Bulbasaur")["placeholder"])
+        backup = db.export_data(self.path)
+        self.mark("0001|Bulbasaur", complete=False)
+        self.assertFalse(self.progress("0001|Bulbasaur")["placeholder"])
+        db.import_data(backup, self.path)
+        self.assertTrue(self.progress("0001|Bulbasaur")["placeholder"])
+        db.save_progress("0001|Bulbasaur", False, None, self.path, placeholder=True)
+        self.assertFalse(self.progress("0001|Bulbasaur")["placeholder"])
+
     def test_species_needs_all_its_forms(self):
         self.mark("unown|A")
         with self.assertRaises(ValueError):
             self.mark("0201|Unown")
         self.mark("unown|B")
         self.mark("0201|Unown")
+        db.save_progress("0201|Unown", True, None, self.path, placeholder=True)
         self.mark("unown|B", complete=False)
         self.assertFalse(self.progress("0201|Unown")["complete"])
+        self.assertFalse(self.progress("0201|Unown")["placeholder"])
 
     def test_restore_works_in_any_order(self):
         for key in ("unown|A", "unown|B", "0201|Unown"):

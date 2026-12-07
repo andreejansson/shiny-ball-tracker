@@ -55,8 +55,10 @@ def connect(path=None):
     try:
         with con:  # commits on success, rolls back on error
             con.executescript(SCHEMA)
-            if "in_progress" not in [c["name"] for c in con.execute("PRAGMA table_info(progress)")]:
-                con.execute("ALTER TABLE progress ADD COLUMN in_progress INTEGER NOT NULL DEFAULT 0")
+            columns = [c["name"] for c in con.execute("PRAGMA table_info(progress)")]
+            for column in ("in_progress", "placeholder"):  # added after the first release
+                if column not in columns:
+                    con.execute(f"ALTER TABLE progress ADD COLUMN {column} INTEGER NOT NULL DEFAULT 0")
             yield con
     finally:
         con.close()
@@ -120,7 +122,7 @@ def load_all(path=None):
                  for r in con.execute("SELECT * FROM ball_edits")}
         rows = con.execute(
             "SELECT p.*, COALESCE(g.complete, 0) AS complete, g.ball_id, "
-            "COALESCE(g.in_progress, 0) AS in_progress, "
+            "COALESCE(g.in_progress, 0) AS in_progress, COALESCE(g.placeholder, 0) AS placeholder, "
             "m.normal, m.shiny, m.types, m.slug FROM pokemon p "
             "LEFT JOIN progress g USING (key) LEFT JOIN media m USING (key) "
             "ORDER BY p.dex, p.position")
@@ -137,6 +139,7 @@ def load_all(path=None):
                 item[f"{kind}_thumb"] = thumbs.url_for(item[f"{kind}_sprite"])
                 item[f"{kind}_anim"] = animated.find(item[f"{kind}_sprite"])
             item["in_progress"] = bool(item["in_progress"])
+            item["placeholder"] = bool(item["placeholder"])
             item["types"] = json.loads(item["types"] or "[]")
             item["form_order"] = form_order(item)
             item["complete"] = bool(item["complete"])
@@ -239,7 +242,7 @@ def import_data(backup, path=None):
         try:
             if kind == "progress":
                 save_progress(row["key"], bool(row["complete"]), current_ball(row.get("ball_id")),
-                              path, bool(row.get("in_progress")))
+                              path, bool(row.get("in_progress")), bool(row.get("placeholder")))
             else:
                 balls = row["balls"]
                 if isinstance(balls, list):
@@ -285,11 +288,15 @@ def save_suggestions(key, variant, ball_ids, path=None):
                     (key, variant, json.dumps(ball_ids)))
 
 
-def save_progress(key, complete, ball_id, path=None, in_progress=False):
-    """Store one entry's progress. Raises KeyError or ValueError on bad input."""
-    if not isinstance(complete, bool) or not isinstance(in_progress, bool):
-        raise ValueError("complete and in_progress must be true or false")
+def save_progress(key, complete, ball_id, path=None, in_progress=False, placeholder=False):
+    """Store one entry's progress. Raises KeyError or ValueError on bad input.
+
+    placeholder: complete, but not in a matching ball, so a better one is wanted.
+    """
+    if not all(isinstance(v, bool) for v in (complete, in_progress, placeholder)):
+        raise ValueError("complete, in_progress and placeholder must be true or false")
     in_progress = in_progress and not complete  # a finished one is no longer in progress
+    placeholder = placeholder and complete
     if ball_id is not None and not isinstance(ball_id, str):
         raise ValueError("ball_id must be text or null")
     with connect(path) as con:
@@ -306,12 +313,13 @@ def save_progress(key, complete, ball_id, path=None, in_progress=False):
                 raise ValueError(f"complete all {tab.title()} forms first ({left} left)")
         if tab and not complete and row["section"] == tab:
             con.execute(
-                "UPDATE progress SET complete = 0 WHERE key IN "
+                "UPDATE progress SET complete = 0, placeholder = 0 WHERE key IN "
                 "(SELECT key FROM pokemon WHERE dex = ? AND section != ?)", (row["dex"], tab))
         if ball_id and not con.execute("SELECT 1 FROM balls WHERE id = ?", (ball_id,)).fetchone():
             raise ValueError("unknown ball")
         con.execute(
-            "INSERT INTO progress (key, complete, ball_id, in_progress) VALUES (?, ?, ?, ?) "
-            "ON CONFLICT(key) DO UPDATE SET complete = excluded.complete, "
-            "ball_id = excluded.ball_id, in_progress = excluded.in_progress",
-            (key, int(complete), ball_id or None, int(in_progress)))
+            "INSERT INTO progress (key, complete, ball_id, in_progress, placeholder) "
+            "VALUES (?, ?, ?, ?, ?) ON CONFLICT(key) DO UPDATE SET complete = excluded.complete, "
+            "ball_id = excluded.ball_id, in_progress = excluded.in_progress, "
+            "placeholder = excluded.placeholder",
+            (key, int(complete), ball_id or None, int(in_progress), int(placeholder)))

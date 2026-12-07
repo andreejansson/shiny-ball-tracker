@@ -55,11 +55,11 @@ export async function fetchStatus() {
   return response.json();
 }
 
-export async function saveProgress(key, complete, ballId, inProgress) {
+export async function saveProgress(key, complete, ballId, inProgress, placeholder) {
   const response = await fetch(`/api/progress/${encodeURIComponent(key)}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ complete, ball_id: ballId, in_progress: inProgress }),
+    body: JSON.stringify({ complete, ball_id: ballId, in_progress: inProgress, placeholder }),
   });
   if (!response.ok) throw new Error(`Server error ${response.status}`);
 }

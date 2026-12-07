@@ -29,6 +29,7 @@
         <option value="missing">Missing</option>
         <option value="started">In progress</option>
         <option value="complete">Complete</option>
+        <option value="placeholder">Not in a matching ball</option>
       </select>
       <select id="ball" aria-label="Matching ball"><option value="">Any ball</option></select>
       <label><input id="hide-locked" type="checkbox"> Hide shiny-locked</label>
@@ -114,6 +115,9 @@
       <button id="toggle-started" class="primary"></button>
       <button id="toggle-complete" class="primary"></button>
     </div>
+    <label id="placeholder-row" class="placeholder-row" hidden>
+      <input id="placeholder" type="checkbox"> Not in a matching ball, I want a better one
+    </label>
     <div id="evolution-block"><h3>Evolution</h3><div id="evolution" class="evolution"></div></div>
     <details id="dex-block"><summary class="button">Regional Pokédexes</summary><ul id="dexes"></ul></details>
     </div>

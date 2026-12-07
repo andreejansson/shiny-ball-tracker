@@ -27,8 +27,8 @@ const view = () => (["#home", "#balls", "#settings"].includes(location.hash)
   ? location.hash.slice(1) : "collection");
 const handlers = {
   open: openDetails,
-  toggle: (p) => update(p, { complete: !p.complete, in_progress: false }),
-  start: (p) => update(p, { complete: false, in_progress: !p.in_progress }),
+  toggle: (p) => update(p, { complete: !p.complete, in_progress: false, placeholder: false }),
+  start: (p) => update(p, { complete: false, in_progress: !p.in_progress, placeholder: false }),
   viewTab: (tab) => {
     section = tab;
     $("search").value = "";
@@ -56,6 +56,7 @@ function matches(p) {
   if (status === "complete" && !p.complete) return false;
   if (status === "missing" && p.complete) return false;
   if (status === "started" && !p.in_progress) return false;
+  if (status === "placeholder" && !p.placeholder) return false;
   const ball = view() === "collection" ? $("ball").value : "";
   if (ball && !p.shiny_balls.includes(ball)) return false;
   return !($("hide-locked").checked && p.shiny_locked);
@@ -149,10 +150,12 @@ function renderProgress() {
   const percent = available.length ? (done / available.length) * 100 : 0;
   $("progress-fill").style.width = `${percent}%`;
   const started = available.filter((p) => p.in_progress).length;
+  const placeholders = available.filter((p) => p.placeholder).length;
   $("progress-started").style.width = `${available.length ? (started / available.length) * 100 : 0}%`;
   $("progress-text").textContent = (id === "all" ? "" : `${sectionName(id)}: `)
     + `${done} of ${available.length} shinies complete (${percent.toFixed(1)}%)`
-    + (started ? ` · ${started} in progress` : "");
+    + (started ? ` · ${started} in progress` : "")
+    + (placeholders ? ` · ${placeholders} not in a matching ball` : "");
   for (const chip of $("sections").children) {
     chip.classList.toggle("finished", isDone(chip.dataset.id));
   }
@@ -200,7 +203,8 @@ function refresh(p) {
 
 async function update(p, changes) {
   if (changes.complete && p.blocked) return toast(p.blocked);
-  const before = { complete: p.complete, in_progress: p.in_progress, ball_id: p.ball_id };
+  const before = { complete: p.complete, in_progress: p.in_progress, ball_id: p.ball_id,
+                   placeholder: p.placeholder };
   const tabs = isGeneration(p) ? ["all", p.section] : [p.section];
   const wasDone = tabs.filter(isDone);
   Object.assign(p, changes);
@@ -208,7 +212,7 @@ async function update(p, changes) {
   refresh(p);
   if (selected === p) renderMarks();
   try {
-    await saveProgress(p.key, p.complete, p.ball_id, p.in_progress);
+    await saveProgress(p.key, p.complete, p.ball_id, p.in_progress, p.placeholder);
   } catch (error) {
     Object.assign(p, before);
     markBlocked();
@@ -231,6 +235,7 @@ function followForms(p) {
   for (const q of pokemon.filter((q) => q.dex === p.dex && isGeneration(q))) {
     if (!p.complete && q.complete) {
       q.complete = false;
+      q.placeholder = false;
       toast(`${q.name} is no longer marked complete`);
     }
     refresh(q);
@@ -312,6 +317,8 @@ function renderMarks() {
   $("toggle-complete").classList.toggle("done", p.complete);
   $("toggle-started").textContent = p.in_progress ? "⏳ In progress (click to undo)" : "Mark in progress";
   $("toggle-started").classList.toggle("started", p.in_progress);
+  $("placeholder-row").hidden = !p.complete;
+  $("placeholder").checked = p.placeholder;
 }
 
 function renderExtras(p) {
@@ -419,6 +426,7 @@ function setupControls() {
   });
   $("toggle-complete").onclick = () => handlers.toggle(selected);
   $("toggle-started").onclick = () => handlers.start(selected);
+  $("placeholder").onchange = () => update(selected, { placeholder: $("placeholder").checked });
   showPopup = setupHistory(showEntry);
   popupChanged = setupExtras({
     current: () => ({ selected, species }),

@@ -25,11 +25,13 @@ const number = (p) => `#${String(p.dex).padStart(4, "0")}`;
 export function updateCard(root, pokemon, balls) {
   root.classList.toggle("complete", pokemon.complete);
   root.classList.toggle("started", pokemon.in_progress);
+  root.classList.toggle("placeholder", pokemon.placeholder);
   const check = root.querySelector(".check");
   if (check) {
     check.setAttribute("aria-pressed", pokemon.complete);
     check.disabled = Boolean(pokemon.blocked) && !pokemon.complete;
-    check.title = check.disabled ? pokemon.blocked : "Complete";
+    check.title = check.disabled ? pokemon.blocked
+      : pokemon.placeholder ? "Complete, but not in a matching ball" : "Complete";
   }
   root.querySelector(".start")?.setAttribute("aria-pressed", pokemon.in_progress);
 
@@ -94,6 +96,7 @@ export function slot(pokemon, handlers) {
   node.dataset.key = pokemon.key;
   node.classList.toggle("complete", pokemon.complete);
   node.classList.toggle("started", pokemon.in_progress);
+  node.classList.toggle("placeholder", pokemon.placeholder);
   node.classList.toggle("locked", pokemon.shiny_locked);
   node.append(picture(pokemon, "shiny", 160, pokemon.name + symbol(pokemon)),
               el("small", "", `${number(pokemon)} ${pokemon.name}${symbol(pokemon)}`));
