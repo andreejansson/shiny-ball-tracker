@@ -3,6 +3,9 @@ services:
   tracker:
     build: .
     restart: unless-stopped
+    # Run as your own user, so the files in data/ and static/ stay yours. The folders below
+    # must exist first (see README), or Docker creates them owned by root.
+    user: "${TRACKER_UID:-1000}:${TRACKER_GID:-1000}"
     ports:
       - "127.0.0.1:5000:5000"   # drop "127.0.0.1:" to reach it from other devices
     volumes:

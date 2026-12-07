@@ -7,3 +7,5 @@ static/anim/
 .venv/
 __pycache__/
 *:Zone.Identifier
+.git/
+static/_smoke.html

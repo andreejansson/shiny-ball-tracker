@@ -20,7 +20,7 @@ _local = threading.local()  # each thread keeps its connections open
 
 def request(url, method="GET", attempts=3):
     """(headers, body) for a URL, reusing the connection and accepting gzip."""
-    headers = {"User-Agent": "pokeball-tracker"}
+    headers = {"User-Agent": "shiny-ball-tracker"}
     if method == "GET":
         headers["Accept-Encoding"] = "gzip"
     connections = _local.__dict__.setdefault("connections", {})

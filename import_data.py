@@ -147,7 +147,7 @@ def read_alcremie(cells):
 
 def exists(url):
     request = urllib.request.Request(url, method="HEAD",
-                                     headers={"User-Agent": "pokeball-tracker"})
+                                     headers={"User-Agent": "shiny-ball-tracker"})
     try:
         with urllib.request.urlopen(request, timeout=20):
             return True
@@ -246,7 +246,7 @@ SHEET = ("https://docs.google.com/spreadsheets/d/"
 
 def download_sheet():
     print("Downloading the spreadsheet from Google Sheets...")
-    request = urllib.request.Request(SHEET, headers={"User-Agent": "pokeball-tracker"})
+    request = urllib.request.Request(SHEET, headers={"User-Agent": "shiny-ball-tracker"})
     with urllib.request.urlopen(request, timeout=60) as response:
         return io.BytesIO(response.read())
 

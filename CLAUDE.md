@@ -5,7 +5,8 @@ Self-hosted shiny / matching-ball tracker. See README.md for features, setup and
 ## Constraints
 - Python 3.10+, Flask, SQLite, ES modules, no build step, no Node.
 - Runtime dependencies are only Flask, Pillow and Waitress (`pyproject.toml` and
-  `requirements.txt` list them; keep the two in sync). The app must keep working with the
+  `requirements.txt` list them; keep the two in sync, and run `uv lock` after changing them so
+  `uv.lock` matches). The app must keep working with the
   Debian/Ubuntu packages (`python3-flask python3-pil python3-waitress`), so don't add
   dependencies without a good reason. Pillow and Waitress are optional at runtime.
 - `seed/defaults.json` is the built-in Pokémon list and ball suggestions. A new database is

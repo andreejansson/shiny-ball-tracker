@@ -285,7 +285,7 @@ function renderDetails() {
 }
 
 function renderSuggested(p) {
-  const suggested = p[`${variant}_balls`].map((id) => balls.get(id));
+  const suggested = p[`${variant}_balls`].filter((id) => balls.has(id)).map((id) => balls.get(id));
   $("suggested-label").textContent = suggested.length ? `Balls matching the ${variant} colours` : "";
   $("suggested").replaceChildren(...suggested.map((ball) => {
     const item = el("figure");

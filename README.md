@@ -18,6 +18,8 @@ WSL).** uv installs the right packages into a private `.venv` folder for you:
 curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
+Then open a new terminal (or run `source $HOME/.local/bin/env`) so the `uv` command is found:
+
 ```bash
 uv run app.py
 ```
@@ -141,9 +143,18 @@ in front of it.
 The service listens on `127.0.0.1` only, so the proxy is the only way in.
 
 ### Docker or Podman
+First create the folders the container saves into, so they belong to you and not to root:
+
+```bash
+mkdir -p data static/sprites/pokemon static/sprites/cries static/sprites/items static/thumbs static/anim
+```
+
 ```bash
 docker compose up -d
 ```
+
+The container runs as user and group 1000, the first user on most Linux and WSL systems. If
+`id -u` shows another number, start it with `TRACKER_UID=$(id -u) TRACKER_GID=$(id -g) docker compose up -d`.
 
 This builds the image and serves it on <http://localhost:5000>. Your progress (`data/`) and
 the downloaded pictures are kept in folders next to `compose.yaml`, so rebuilding the image
@@ -196,10 +207,11 @@ Showdown). The title takes you back to the full collection.
 - **Export / Restore** your progress as a file.
 - Hide female variants or regional forms.
 
-### Game icons (optional)
-The Details tab shows a coloured tile for each game. To show real icons instead, put image
-files in `static/games/` named after the game, for example `HOME_Sword_icon.png` or
-`Emerald.png`. The app picks them up automatically.
+### Game icons
+The Details tab shows an icon for each game, from `static/games/` (see Credits). Games
+without an icon file get a coloured tile. To add or replace one, put an image file in
+`static/games/` named after the game, for example `HOME_Sword_icon.png` or `Emerald.png`.
+The app picks it up automatically.
 
 ## Your data and backups
 Your marks are in `data/tracker.db`. The server copies it to `data/backups/` at start and
@@ -260,7 +272,7 @@ python3 seed.py export
 | `thumbs.py`, `animated.py` | Small and animated pictures |
 | `templates/`, `static/css/`, `static/js/` | The website |
 | `static/sprites/balls/` | Ball pictures, named by ball (`love.png`), kept in the repository |
-| `static/games/` | Optional game icons |
+| `static/games/` | Game icons (see Credits) |
 | `deploy/` | WSL autostart, systemd service, nginx/HAProxy/Caddy examples |
 | `Dockerfile`, `compose.yaml` | Container setup |
 | `tests/` | Run with `python3 -m unittest discover tests` |
@@ -272,6 +284,9 @@ python3 seed.py export
   [u/OracleLink](https://www.reddit.com/user/OracleLink), with the original spreadsheet design
   by [u/adamlutz](https://www.reddit.com/user/adamlutz).
 - Ball pictures in `static/sprites/balls/` come from the same spreadsheet.
+- Game icons in `static/games/`: [Bulbagarden Archives](https://archives.bulbagarden.net/),
+  from the categories [Pokémon HOME game icons](https://archives.bulbagarden.net/wiki/Category:Pok%C3%A9mon_HOME_game_icons)
+  and [Nintendo DS game icons](https://archives.bulbagarden.net/wiki/Category:Nintendo_DS_game_icons).
 
 Pokémon and Pokémon character names are trademarks of Nintendo, Creatures Inc. and GAME FREAK
 inc. This is an unofficial fan project and is not affiliated with or endorsed by them.

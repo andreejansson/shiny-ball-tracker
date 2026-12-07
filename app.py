@@ -8,6 +8,7 @@ Settings, from the environment:
 import os
 import re
 import sqlite3
+import sys
 import threading
 import time
 
@@ -160,6 +161,8 @@ def keep_backups():
 
 
 def main():
+    # Print each line right away, also when output goes to a log file (wsl-autostart, Docker).
+    sys.stdout.reconfigure(line_buffering=True)
     if seed.ensure():
         print("New database: filled it with the built-in Pokémon list.")
     elif db.migrate_ball_ids(before=db.backup):

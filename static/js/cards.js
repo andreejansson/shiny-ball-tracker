@@ -43,8 +43,8 @@ export function updateCard(root, pokemon, balls) {
   } else if (pokemon.shiny_locked) {
     row.replaceChildren(el("small", "", "🔒 Shiny not available"));
   } else {
-    row.replaceChildren(...pokemon.shiny_balls.slice(0, 5).map((id) =>
-      img(balls.get(id).image, balls.get(id).name)));
+    row.replaceChildren(...pokemon.shiny_balls.filter((id) => balls.has(id)).slice(0, 5)
+      .map((id) => img(balls.get(id).image, balls.get(id).name)));
   }
 }
 
